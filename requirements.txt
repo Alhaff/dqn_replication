@@ -1,0 +1,10 @@
+torch>=2.5
+gymnasium>=1.0
+ale-py>=0.10          # includes the Atari ROMs; no separate ROM install needed
+opencv-python>=4.9    # required by gymnasium.wrappers.AtariPreprocessing
+numpy>=1.26
+pandas>=2.2
+matplotlib>=3.8
+tensorboard>=2.16
+tqdm>=4.66
+pytest>=8.0

@@ -1,10 +1,11 @@
 import numpy as np
 
-STACK = 4
-
 
 class ExpirienceBuffer:
-    def __init__(self, N: int, seed: int | None = None):
+    STACK = 4
+    
+    
+    def __init__(self, N: int, seed: int | None = None):    
         self._N = N
         self._pos = 0
         self._size = 0
@@ -22,8 +23,9 @@ class ExpirienceBuffer:
     def max_abs_reward(self) -> float:
         return self._max_abs_reward
 
-    def add(self, frame: np.ndarray, action: int, reward: float, done: bool) -> None:
+    def add(self, frame: np.ndarray, action: int, new_score: float, done: bool) -> None:
         i = self._pos
+        reward = self._rewards[i-1] if i > 0 else new_score
         self._frames[i] = frame
         self._actions[i] = action
         self._rewards[i] = reward
@@ -40,28 +42,27 @@ class ExpirienceBuffer:
         """
         t = self._sample_indices(batch_size)
 
-        raw = t[:, None] + np.arange(-STACK + 1, 2)
+        raw = t[:, None] + np.arange(-self.STACK + 1, 2)
         idx = raw % self._N
 
-        before = self._dones[idx[:, :STACK - 1]] | ((raw[:, :STACK - 1] < 0) & (self._size < self._N))
+        prev = idx[:, :self.STACK - 1]
+        crosses_episode = self._dones[prev]
+        unwritten = (raw[:, :self.STACK - 1] < 0) & (self._size < self._N)
+        before = crosses_episode | unwritten
         before = np.flip(np.logical_or.accumulate(np.flip(before, axis=1), axis=1), axis=1)
         first_slot = idx[np.arange(batch_size), before.sum(axis=1)]
-        idx[:, :STACK - 1] = np.where(before, first_slot[:, None], idx[:, :STACK - 1])
+        idx[:, :self.STACK - 1] = np.where(before, first_slot[:, None], idx[:, :self.STACK - 1])
 
         window = self._frames[idx]
-        s, s_next = window[:, :STACK], window[:, 1:]
+        s, s_next = window[:, :self.STACK], window[:, 1:]
         return s, self._actions[t], self._transform_rewards(self._rewards[t], reward_mode), s_next, self._dones[t]
 
     def _sample_indices(self, batch_size: int) -> np.ndarray:
-        out = np.empty(0, dtype=np.int64)
-        while len(out) < batch_size:
-            t = self._rng.integers(0, self._size, size=2 * batch_size)
-            age = (t - self._pos) % self._N if self._size == self._N else t
-            ok = age != self._size - 1
-            if self._size == self._N:
-                ok &= age >= STACK - 1
-            out = np.concatenate([out, t[ok]])
-        return out[:batch_size]
+        full = self._size == self._N
+        oldest = self._pos if full else 0
+        lo = self.STACK - 1 if full else 0
+        age = self._rng.integers(lo, self._size - 1, size=batch_size)
+        return (oldest + age) % self._N
 
     def _transform_rewards(self, r: np.ndarray, mode: str) -> np.ndarray:
         if mode == "clip":

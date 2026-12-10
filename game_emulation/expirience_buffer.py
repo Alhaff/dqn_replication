@@ -23,9 +23,8 @@ class ExpirienceBuffer:
     def max_abs_reward(self) -> float:
         return self._max_abs_reward
 
-    def add(self, frame: np.ndarray, action: int, new_score: float, done: bool) -> None:
+    def add(self, frame: np.ndarray, action: int, reward: float, done: bool) -> None:
         i = self._pos
-        reward = self._rewards[i-1] if i > 0 else new_score
         self._frames[i] = frame
         self._actions[i] = action
         self._rewards[i] = reward

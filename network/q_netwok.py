@@ -1,9 +1,10 @@
 import torch
-from torch import nn, optim
+from torch import nn
 
 class Qnetwork(nn.Module):
     def __init__(self, legit_actions: int):
         super().__init__()
+        self.loss_fn = nn.MSELoss()
         self._model = nn.Sequential(
                      nn.Conv2d(4, 16, 8, stride=4), nn.ReLU(), # Layer 1
                      nn.Conv2d(16, 32, 4, stride=2), nn.ReLU(), # Layer 2
@@ -24,7 +25,3 @@ class Qnetwork(nn.Module):
         loss.backward()
         optimizer.step()
         return loss.item()
-
-
-
-

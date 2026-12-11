@@ -39,7 +39,7 @@ def train(cfg: dict):
     env = make_game_env(cfg["game"], cfg["seed"])
     buffer = ExpirienceBuffer(cfg["buffer_size"], cfg["seed"])
     q = Qnetwork(env.action_space.n).to(device)
-    optimizer = optim.RMSprop(q.parameters(), lr=cfg["lr"], alpha=0.95, eps=1e-5, centered=True)
+    optimizer = optim.RMSprop(q.parameters(), lr=cfg["lr"], alpha=0.95, eps=0.01, centered=True)
 
     obs, _ = env.reset()
     episode, episode_reward, losses, updates = 0, 0.0, [], 0

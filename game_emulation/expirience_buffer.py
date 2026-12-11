@@ -10,6 +10,7 @@ class ExpirienceBuffer:
         self._pos = 0
         self._size = 0
         self._frames = np.empty((N, 84,84), dtype=np.uint8)
+        self._frames.fill(0)
         self._actions = np.empty(N, dtype=np.int64)
         self._rewards = np.empty(N, dtype=np.float32)
         self._dones = np.empty(N, dtype=np.bool_)

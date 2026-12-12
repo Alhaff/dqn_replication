@@ -30,7 +30,7 @@ class ExpirienceBuffer:
         self._actions[i] = action
         self._rewards[i] = reward
         self._dones[i] = done
-        self._max_abs_reward = max(self._max_abs_reward, abs(float(reward)))
+        self._max_abs_reward = max(self._max_abs_reward, np.abs(self._normilize_reward(reward)))
         self._pos = (self._pos + 1) % self._N
         self._size = min(self._size + 1, self._N)
 
@@ -64,12 +64,16 @@ class ExpirienceBuffer:
         age = self._rng.integers(lo, self._size - 1, size=batch_size)
         return (oldest + age) % self._N
 
+    def _normilize_reward(self, reward):
+        return np.sign(reward) * np.log1p(np.abs(reward))
+
+        
     def _transform_rewards(self, r: np.ndarray, mode: str) -> np.ndarray:
         if mode == "clip":
             return np.clip(r, -1.0, 1.0)
         if mode == "maxabs":
             m = self._max_abs_reward
-            return (r / m).astype(np.float32) if m > 0 else np.zeros_like(r)
+            return (self._normilize_reward(r) / m).astype(np.float32) if m > 0 else np.zeros_like(r)
         if mode == "raw":
             return r.copy()
         raise ValueError(f"unknown reward_mode {mode!r}")

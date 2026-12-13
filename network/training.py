@@ -39,7 +39,7 @@ def train(cfg: dict):
     env = make_game_env(cfg["game"], cfg["seed"])
     buffer = ExpirienceBuffer(cfg["buffer_size"], cfg["seed"])
     q = Qnetwork(env.action_space.n).to(device)
-    optimizer = optim.RMSprop(q.parameters(), lr=cfg["lr"], alpha=0.95, eps=0.01, centered=True)
+    optimizer = optim.RMSprop(q.parameters(), lr=cfg["lr"], alpha=0.95, eps=0.01, centered=cfg["centered"])
 
     obs, _ = env.reset()
     episode, episode_reward, losses, updates = 0, 0.0, [], 0
@@ -94,6 +94,7 @@ def parse_args() -> dict:
     p.add_argument("--train-every", type=int, default=1)
     p.add_argument("--ckpt-every", type=int, default=50_000, help="updates per epoch/checkpoint")
     p.add_argument("--reward-mode", choices=["clip", "maxabs"], default="clip")
+    p.add_argument("--non-centered", dest="centered", action="store_false")
     p.add_argument("--out-dir", default="runs/dqn")
     return vars(p.parse_args())
 
